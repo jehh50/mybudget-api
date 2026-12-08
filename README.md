@@ -3,6 +3,10 @@
 API REST con NestJS, Prisma y PostgreSQL. Requiere Node.js 22 (indicado en
 `.nvmrc`) y PostgreSQL 16 o compatible.
 
+Los overrides de `glob`, `deepmerge-ts` y `effect` mantienen corregidas
+dependencias transitivas de Nest CLI y Prisma sin forzar actualizaciones
+mayores de esas herramientas.
+
 ## Desarrollo local
 
 1. Crea una base `cuentas` y un usuario PostgreSQL con permisos sobre ella.
