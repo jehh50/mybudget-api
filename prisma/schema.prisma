@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+}
+
+enum Currency {
+  VES
+  USD
+  EUR
+}
+
+enum RateType {
+  OFICIAL_USD
+  OFICIAL_EUR
+  PERSONALIZADA
+}
+
+model User {
+  id           String        @id @default(uuid())
+  name         String
+  email        String        @unique
+  passwordHash String
+  createdAt    DateTime      @default(now())
+  categories   Category[]
+  transactions Transaction[]
+}
+
+model Category {
+  id           String          @id @default(uuid())
+  userId       String
+  user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind         TransactionType
+  name         String
+  createdAt    DateTime        @default(now())
+  transactions Transaction[]
+
+  @@unique([userId, kind, name])
+}
+
+model Transaction {
+  id          String          @id @default(uuid())
+  userId      String
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type        TransactionType
+  date        DateTime        @db.Date
+  // Monto tal como lo ingresó el usuario, en la moneda indicada
+  amount      Decimal         @db.Decimal(18, 2)
+  currency    Currency
+  rateType    RateType
+  // Bolívares por 1 unidad de la moneda de referencia
+  rate        Decimal         @db.Decimal(18, 4)
+  // Valores calculados al guardar, usados en los reportes
+  amountVes   Decimal         @db.Decimal(18, 2)
+  refCurrency Currency
+  amountRef   Decimal         @db.Decimal(18, 2)
+  categoryId  String
+  category    Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  description String          @default("")
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([userId, date])
+  @@index([userId, type, categoryId])
+}
